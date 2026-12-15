@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-kura-site
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.kurasiteontology.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-kura-site")
+  (:iri-base "https://itonami.cloud/ns/kura-site-ontology#")
+
+  (class :kura-site-ontology/ClaimRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:kura-site-ontology/DomainGovernedArtifact])
+    (:primary-key :kura-site-ontology/entityId)
+    (:required [:kura-site-ontology/entityId :kura-site-ontology/claimText :kura-site-ontology/classification :kura-site-ontology/sourceMethod :kura-site-ontology/falsifiabilityNote :kura-site-ontology/publishedAt])
+    (:invariant "Every ClaimRecord must have a classification of exactly 'measured' or 'modelled'; no claim may be unclassified.")
+    (:meaning "Epistemic classifier invariant"))
+
+  (class :kura-site-ontology/PageSection
+    (:extends [:kotoba/Resource])
+    (:implements [:kura-site-ontology/DomainGovernedArtifact])
+    (:primary-key :kura-site-ontology/entityId)
+    (:required [:kura-site-ontology/entityId :kura-site-ontology/sectionId :kura-site-ontology/heading :kura-site-ontology/thesisAlignment :kura-site-ontology/renderOrder])
+    (:invariant "A PageSection may only be promoted to rendered output when its associated DesignAuditResult has gateStatus 'pass' and findingsCount equals z")
+    (:meaning "Quality gate invariant"))
+
+  (class :kura-site-ontology/DesignAuditResult
+    (:extends [:kotoba/Resource])
+    (:implements [:kura-site-ontology/DomainGovernedArtifact])
+    (:primary-key :kura-site-ontology/entityId)
+    (:required [:kura-site-ontology/entityId :kura-site-ontology/aggregateScore :kura-site-ontology/gateStatus :kura-site-ontology/findingsCount :kura-site-ontology/auditedAt :kura-site-ontology/converged])
+    (:invariant "A DeploymentSurface with isStaticOnly true must have no Worker script; all content is server-rendered at build time by nbb.")
+    (:meaning "Deployment invariant"))
+
+  (class :kura-site-ontology/DeploymentSurface
+    (:extends [:kotoba/Resource])
+    (:implements [:kura-site-ontology/DomainGovernedArtifact])
+    (:primary-key :kura-site-ontology/entityId)
+    (:required [:kura-site-ontology/entityId :kura-site-ontology/workerName :kura-site-ontology/hostnameStrategy :kura-site-ontology/compatibilityDate :kura-site-ontology/isStaticOnly :kura-site-ontology/contentionRisk])
+    (:invariant "A BlueprintRecord's isicRev5Code must be a valid ISIC Rev.5 code checked against the cloud-itonami/app-itonami-org-un-isic structure table.")
+    (:meaning "Classification invariant"))
+
+  (class :kura-site-ontology/BlueprintRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:kura-site-ontology/DomainGovernedArtifact])
+    (:primary-key :kura-site-ontology/entityId)
+    (:required [:kura-site-ontology/entityId :kura-site-ontology/blueprintId :kura-site-ontology/isicRev5Code :kura-site-ontology/domainTag :kura-site-ontology/registryCategory])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "The itonami blueprint metadata that classifies and registers this artifact in the cloud-itonami registry."))
+
+  (class :kura-site-ontology/SourceArtifact
+    (:extends [:kotoba/Resource])
+    (:implements [:kura-site-ontology/DomainGovernedArtifact])
+    (:primary-key :kura-site-ontology/entityId)
+    (:required [:kura-site-ontology/entityId :kura-site-ontology/filePath :kura-site-ontology/artifactRole :kura-site-ontology/languageTag :kura-site-ontology/isGenerated])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A source file in the repository that participates in the build or runtime of the kura-site surface."))
+
+  (relation :kura-site-ontology/claimBelongsToSection
+    (:from :kura-site-ontology/ClaimRecord)
+    (:to :kura-site-ontology/PageSection)
+    (:foreign-key :kura-site-ontology/entityId))
+
+  (relation :kura-site-ontology/sectionAuditedBy
+    (:from :kura-site-ontology/PageSection)
+    (:to :kura-site-ontology/DesignAuditResult)
+    (:foreign-key :kura-site-ontology/entityId))
+
+  (relation :kura-site-ontology/sectionRenderedBy
+    (:from :kura-site-ontology/PageSection)
+    (:to :kura-site-ontology/SourceArtifact)
+    (:foreign-key :kura-site-ontology/entityId))
+
+  (relation :kura-site-ontology/blueprintClassifiesSurface
+    (:from :kura-site-ontology/BlueprintRecord)
+    (:to :kura-site-ontology/DeploymentSurface)
+    (:foreign-key :kura-site-ontology/entityId))
+
+  (relation :kura-site-ontology/sourceArtifactDeployedTo
+    (:from :kura-site-ontology/SourceArtifact)
+    (:to :kura-site-ontology/DeploymentSurface)
+    (:foreign-key :kura-site-ontology/entityId))
+
+  (action :kura-site-ontology/classify-claim-epistemic-status
+    (:target :kura-site-ontology/ClaimRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Sets the classification of a claim to 'measured' or 'modelled' and records the source method, enforcing the page's core thesis that every number is either measured or labelled as m"))
+
+  (action :kura-site-ontology/run-design-quality-audit
+    (:target :kura-site-ontology/DesignAuditResult)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Executes the deterministic HIG/WCAG audit against a page artifact and records the aggregate score, findings, and gate status."))
+
+  (action :kura-site-ontology/register-blueprint-classification
+    (:target :kura-site-ontology/BlueprintRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Assigns or updates the ISIC Rev.5 classification and domain tag for a blueprint record, validated against the cloud-itonami registry catalog."))
+
+  (action :kura-site-ontology/promote-section-to-rendered-page
+    (:target :kura-site-ontology/PageSection)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks a page section as approved for inclusion in the rendered public HTML output, requiring a passing design audit."))
+
+  (action :kura-site-ontology/flag-contention-risk-surface
+    (:target :kura-site-ontology/DeploymentSurface)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Records whether a deployment surface carries hostname contention risk based on ADR-2607177500 and the current hostname strategy."))
+
+)

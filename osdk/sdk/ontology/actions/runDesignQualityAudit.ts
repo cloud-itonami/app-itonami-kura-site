@@ -11,23 +11,23 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace runDesignQualityAudit {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    aggregateScore: {
-      displayName: 'AggregateScore';
-      multiplicity: false;
-      nullable: false;
-      type: 'double';
-    };
     auditedAt: {
       displayName: 'AuditedAt';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
     };
-    converged: {
-      displayName: 'Converged';
+    auditScore: {
+      displayName: 'AuditScore';
+      multiplicity: false;
+      nullable: false;
+      type: 'double';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -53,22 +53,34 @@ export namespace runDesignQualityAudit {
       nullable: false;
       type: 'string';
     };
-    findingsCount: {
-      displayName: 'FindingsCount';
-      multiplicity: false;
-      nullable: false;
-      type: 'integer';
-    };
-    gateStatus: {
-      displayName: 'GateStatus';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    pageCount: {
+      displayName: 'PageCount';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
+    };
+    passGate: {
+      displayName: 'PassGate';
+      multiplicity: false;
+      nullable: false;
+      type: 'boolean';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -86,14 +98,14 @@ export namespace runDesignQualityAudit {
   };
 
   /**
-   * Executes the deterministic HIG/WCAG audit against a page artifact and records the aggregate score, findings, and gate status.
+   * Executes the deterministic HIG/WCAG audit gate, producing a scored result that gates page promotion.
    */
   export interface Params {
-    readonly aggregateScore: ActionParam.PrimitiveType<'double'>;
-
     readonly auditedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly converged?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly auditScore: ActionParam.PrimitiveType<'double'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -103,11 +115,15 @@ export namespace runDesignQualityAudit {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly findingsCount: ActionParam.PrimitiveType<'integer'>;
-
-    readonly gateStatus: ActionParam.PrimitiveType<'string'>;
-
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly pageCount: ActionParam.PrimitiveType<'integer'>;
+
+    readonly passGate: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +133,7 @@ export namespace runDesignQualityAudit {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Executes the deterministic HIG/WCAG audit against a page artifact and records the aggregate score, findings, and gate status.
+     * Executes the deterministic HIG/WCAG audit gate, producing a scored result that gates page promotion.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: runDesignQualityAudit.Params,
@@ -132,29 +148,31 @@ export namespace runDesignQualityAudit {
 }
 
 /**
- * Executes the deterministic HIG/WCAG audit against a page artifact and records the aggregate score, findings, and gate status.
+ * Executes the deterministic HIG/WCAG audit gate, producing a scored result that gates page promotion.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"double">} aggregateScore
  * @param {ActionParam.PrimitiveType<"timestamp">} [auditedAt]
- * @param {ActionParam.PrimitiveType<"boolean">} [converged]
+ * @param {ActionParam.PrimitiveType<"double">} auditScore
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"integer">} findingsCount
- * @param {ActionParam.PrimitiveType<"string">} gateStatus
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"integer">} pageCount
+ * @param {ActionParam.PrimitiveType<"boolean">} passGate
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface runDesignQualityAudit extends ActionDefinition<runDesignQualityAudit.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'runDesignQualityAudit';
-    description: 'Executes the deterministic HIG/WCAG audit against a page artifact and records the aggregate score, findings, and gate status.';
+    description: 'Executes the deterministic HIG/WCAG audit gate, producing a scored result that gates page promotion.';
     displayName: 'Run Design Quality Audit';
     modifiedEntities: {
       DesignAuditResult: {

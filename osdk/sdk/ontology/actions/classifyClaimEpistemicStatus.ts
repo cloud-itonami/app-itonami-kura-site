@@ -11,17 +11,23 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace classifyClaimEpistemicStatus {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     claimText: {
       displayName: 'ClaimText';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    classification: {
-      displayName: 'Classification';
+    contentionRiskSurface: {
+      displayName: 'ContentionRiskSurface';
       multiplicity: false;
       nullable: false;
-      type: 'string';
+      type: 'boolean';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -41,16 +47,16 @@ export namespace classifyClaimEpistemicStatus {
       nullable: false;
       type: 'string';
     };
-    executionMode: {
-      displayName: 'ExecutionMode';
+    epistemicStatus: {
+      displayName: 'EpistemicStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    falsifiabilityNote: {
-      displayName: 'FalsifiabilityNote';
+    executionMode: {
+      displayName: 'ExecutionMode';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'string';
     };
     governanceStatus: {
@@ -59,16 +65,16 @@ export namespace classifyClaimEpistemicStatus {
       nullable: false;
       type: 'string';
     };
-    publishedAt: {
-      displayName: 'PublishedAt';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'string';
     };
-    sourceMethod: {
-      displayName: 'SourceMethod';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -86,12 +92,14 @@ export namespace classifyClaimEpistemicStatus {
   };
 
   /**
-   * Sets the classification of a claim to 'measured' or 'modelled' and records the source method, enforcing the page's core thesis that every number is either measured or labelled as m
+   * Classifies a claim as measured or modelled, enforcing the thesis that every number is either measured or labelled as modelled.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly claimText: ActionParam.PrimitiveType<'string'>;
 
-    readonly classification: ActionParam.PrimitiveType<'string'>;
+    readonly contentionRiskSurface: ActionParam.PrimitiveType<'boolean'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -99,15 +107,15 @@ export namespace classifyClaimEpistemicStatus {
 
     readonly entityId: ActionParam.PrimitiveType<'string'>;
 
-    readonly executionMode: ActionParam.PrimitiveType<'string'>;
+    readonly epistemicStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly falsifiabilityNote?: ActionParam.PrimitiveType<'string'> | null;
+    readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly publishedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly sourceMethod: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +125,7 @@ export namespace classifyClaimEpistemicStatus {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Sets the classification of a claim to 'measured' or 'modelled' and records the source method, enforcing the page's core thesis that every number is either measured or labelled as m
+     * Classifies a claim as measured or modelled, enforcing the thesis that every number is either measured or labelled as modelled.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: classifyClaimEpistemicStatus.Params,
@@ -132,29 +140,30 @@ export namespace classifyClaimEpistemicStatus {
 }
 
 /**
- * Sets the classification of a claim to 'measured' or 'modelled' and records the source method, enforcing the page's core thesis that every number is either measured or labelled as m
+ * Classifies a claim as measured or modelled, enforcing the thesis that every number is either measured or labelled as modelled.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"string">} claimText
- * @param {ActionParam.PrimitiveType<"string">} classification
+ * @param {ActionParam.PrimitiveType<"boolean">} contentionRiskSurface
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
+ * @param {ActionParam.PrimitiveType<"string">} epistemicStatus
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"string">} [falsifiabilityNote]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"timestamp">} [publishedAt]
- * @param {ActionParam.PrimitiveType<"string">} sourceMethod
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface classifyClaimEpistemicStatus extends ActionDefinition<classifyClaimEpistemicStatus.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'classifyClaimEpistemicStatus';
-    description: "Sets the classification of a claim to 'measured' or 'modelled' and records the source method, enforcing the page's core thesis that every number is either measured or labelled as m";
+    description: 'Classifies a claim as measured or modelled, enforcing the thesis that every number is either measured or labelled as modelled.';
     displayName: 'Classify Claim Epistemic Status';
     modifiedEntities: {
       ClaimRecord: {

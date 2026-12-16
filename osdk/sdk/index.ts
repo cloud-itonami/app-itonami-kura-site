@@ -15,6 +15,8 @@ export {
   ClaimRecord,
   DeploymentSurface,
   DesignAuditResult,
+  RepositoryAnchor,
+  SekaiShushuDomain,
   PageSection,
   SourceArtifact,
 } from './ontology/objects.js';

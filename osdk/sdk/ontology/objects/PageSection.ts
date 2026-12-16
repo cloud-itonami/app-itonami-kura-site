@@ -1,9 +1,8 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { ClaimRecord } from './ClaimRecord.js';
-import type { DesignAuditResult } from './DesignAuditResult.js';
 import type { SourceArtifact } from './SourceArtifact.js';
+import type { DeploymentSurface } from './DeploymentSurface.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,25 +18,33 @@ import type {
 
 export namespace PageSection {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'heading'
-    | 'renderOrder'
-    | 'sectionId'
-    | 'thesisAlignment'
+    | 'ontologyVerificationState'
+    | 'promotedAt'
+    | 'rendered'
+    | 'repositoryAnchorId'
+    | 'sectionTitle'
+    | 'sourcePath'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly auditResults: DesignAuditResult.ObjectSet;
-    readonly section: $SingleLinkAccessor<ClaimRecord>;
-    readonly sourceFiles: SourceArtifact.ObjectSet;
+    readonly deploymentSurface: $SingleLinkAccessor<DeploymentSurface>;
+    readonly sourceArtifacts: SourceArtifact.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -71,27 +78,39 @@ export namespace PageSection {
     /**
      *   property status: active
      *
-     *   display name: 'Heading'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly heading: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RenderOrder'
+     *   display name: 'PromotedAt'
      */
-    readonly renderOrder: $PropType['integer'] | undefined;
+    readonly promotedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SectionId'
+     *   display name: 'Rendered'
      */
-    readonly sectionId: $PropType['string'] | undefined;
+    readonly rendered: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ThesisAlignment'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly thesisAlignment: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SectionTitle'
+     */
+    readonly sectionTitle: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SourcePath'
+     */
+    readonly sourcePath: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -134,7 +153,7 @@ export interface PageSection extends $ObjectTypeDefinition {
     strictProps: PageSection.StrictProps;
     requiredProps: 'entityId';
     apiName: 'PageSection';
-    description: 'A structural section of the kura-site public HTML page, each carrying a thesis-aligned purpose.';
+    description: 'A logical section of the kura public site page, such as What we measured or What this is not.';
     displayName: 'Page Section';
     icon: {
       type: 'blueprint';
@@ -143,20 +162,25 @@ export interface PageSection extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      auditResults: $ObjectMetadata.Link<DesignAuditResult, true>;
-      section: $ObjectMetadata.Link<ClaimRecord, false>;
-      sourceFiles: $ObjectMetadata.Link<SourceArtifact, true>;
+      deploymentSurface: $ObjectMetadata.Link<DeploymentSurface, false>;
+      sourceArtifacts: $ObjectMetadata.Link<SourceArtifact, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -190,27 +214,39 @@ export interface PageSection extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Heading'
+       *   display name: 'OntologyVerificationState'
        */
-      heading: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RenderOrder'
+       *   display name: 'PromotedAt'
        */
-      renderOrder: $PropertyDef<'integer', 'nullable', 'single'>;
+      promotedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SectionId'
+       *   display name: 'Rendered'
        */
-      sectionId: $PropertyDef<'string', 'nullable', 'single'>;
+      rendered: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ThesisAlignment'
+       *   display name: 'RepositoryAnchorId'
        */
-      thesisAlignment: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SectionTitle'
+       */
+      sectionTitle: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SourcePath'
+       */
+      sourcePath: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

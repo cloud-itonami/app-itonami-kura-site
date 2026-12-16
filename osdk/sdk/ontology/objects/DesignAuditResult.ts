@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { PageSection } from './PageSection.js';
+import type { ClaimRecord } from './ClaimRecord.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,30 +17,26 @@ import type {
 
 export namespace DesignAuditResult {
   export type PropertyKeys =
-    | 'aggregateScore'
     | 'auditedAt'
-    | 'converged'
+    | 'auditScore'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'findingsCount'
-    | 'gateStatus'
     | 'governanceStatus'
+    | 'ontologyVerificationState'
+    | 'pageCount'
+    | 'passGate'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly audit: $SingleLinkAccessor<PageSection>;
+    readonly claim: $SingleLinkAccessor<ClaimRecord>;
   }
 
   export interface Props {
-    /**
-     *   property status: active
-     *
-     *   display name: 'AggregateScore'
-     */
-    readonly aggregateScore: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -50,9 +46,15 @@ export namespace DesignAuditResult {
     /**
      *   property status: active
      *
-     *   display name: 'Converged'
+     *   display name: 'AuditScore'
      */
-    readonly converged: $PropType['boolean'] | undefined;
+    readonly auditScore: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -80,21 +82,33 @@ export namespace DesignAuditResult {
     /**
      *   property status: active
      *
-     *   display name: 'FindingsCount'
-     */
-    readonly findingsCount: $PropType['integer'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'GateStatus'
-     */
-    readonly gateStatus: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'PageCount'
+     */
+    readonly pageCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'PassGate'
+     */
+    readonly passGate: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +151,7 @@ export interface DesignAuditResult extends $ObjectTypeDefinition {
     strictProps: DesignAuditResult.StrictProps;
     requiredProps: 'entityId';
     apiName: 'DesignAuditResult';
-    description: 'The output of the deterministic HIG/WCAG audit gate applied to a page artifact.';
+    description: 'Output of the deterministic HIG/WCAG design quality audit gate for a rendered page.';
     displayName: 'Design Audit Result';
     icon: {
       type: 'blueprint';
@@ -146,24 +160,18 @@ export interface DesignAuditResult extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      audit: $ObjectMetadata.Link<PageSection, false>;
+      claim: $ObjectMetadata.Link<ClaimRecord, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
-      /**
-       *   property status: active
-       *
-       *   display name: 'AggregateScore'
-       */
-      aggregateScore: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -173,9 +181,15 @@ export interface DesignAuditResult extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Converged'
+       *   display name: 'AuditScore'
        */
-      converged: $PropertyDef<'boolean', 'nullable', 'single'>;
+      auditScore: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,21 +217,33 @@ export interface DesignAuditResult extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'FindingsCount'
-       */
-      findingsCount: $PropertyDef<'integer', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'GateStatus'
-       */
-      gateStatus: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'PageCount'
+       */
+      pageCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'PassGate'
+       */
+      passGate: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

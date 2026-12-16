@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,97 +34,143 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-kura-site under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
+
+export const objBlueprintRecord = defineObject({
+  apiName: "BlueprintRecord",
+  displayName: "Blueprint Record",
+  pluralDisplayName: "Blueprint Records",
+  description: "A registered blueprint classification entry in the itonami-lib registry, binding ISIC Rev.5 codes to domain artifacts.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    blueprintId: str(),
+    blueprintName: str(),
+    isicRev5Code: str(),
+    domainKey: str(),
+    registeredAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
 
 export const objClaimRecord = defineObject({
   apiName: "ClaimRecord",
   displayName: "Claim Record",
   pluralDisplayName: "Claim Records",
-  description: "A single claim published on the kura site, classified as either measured or modelled, with provenance and falsifiability metadata.",
+  description: "An epistemic claim about the storage network, classified as measured or modelled, with contention risk tracking.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     claimText: str(),
-    classification: str(),
-    sourceMethod: str(),
-    falsifiabilityNote: str(),
-    publishedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objPageSection = defineObject({
-  apiName: "PageSection",
-  displayName: "Page Section",
-  pluralDisplayName: "Page Sections",
-  description: "A structural section of the kura-site public HTML page, each carrying a thesis-aligned purpose.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    sectionId: str(),
-    heading: str(),
-    thesisAlignment: str(),
-    renderOrder: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    epistemicStatus: str(),
+    contentionRiskSurface: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -131,68 +180,49 @@ export const objDesignAuditResult = defineObject({
   apiName: "DesignAuditResult",
   displayName: "Design Audit Result",
   pluralDisplayName: "Design Audit Results",
-  description: "The output of the deterministic HIG/WCAG audit gate applied to a page artifact.",
+  description: "Output of the deterministic HIG/WCAG design quality audit gate for a rendered page.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    aggregateScore: dbl(),
-    gateStatus: str(),
-    findingsCount: int(),
+    auditScore: dbl(),
+    pageCount: int(),
+    passGate: bool(),
     auditedAt: ts(),
-    converged: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objDeploymentSurface = defineObject({
-  apiName: "DeploymentSurface",
-  displayName: "Deployment Surface",
-  pluralDisplayName: "Deployment Surfaces",
-  description: "The Cloudflare Workers deployment target for the kura-site public surface, including hostname strategy rationale.",
+export const objPageSection = defineObject({
+  apiName: "PageSection",
+  displayName: "Page Section",
+  pluralDisplayName: "Page Sections",
+  description: "A logical section of the kura public site page, such as What we measured or What this is not.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    workerName: str(),
-    hostnameStrategy: str(),
-    compatibilityDate: str(),
-    isStaticOnly: bool(),
-    contentionRisk: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objBlueprintRecord = defineObject({
-  apiName: "BlueprintRecord",
-  displayName: "Blueprint Record",
-  pluralDisplayName: "Blueprint Records",
-  description: "The itonami blueprint metadata that classifies and registers this artifact in the cloud-itonami registry.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    blueprintId: str(),
-    isicRev5Code: str(),
-    domainTag: str(),
-    registryCategory: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    sectionTitle: str(),
+    rendered: bool(),
+    sourcePath: str(),
+    promotedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -202,29 +232,57 @@ export const objSourceArtifact = defineObject({
   apiName: "SourceArtifact",
   displayName: "Source Artifact",
   pluralDisplayName: "Source Artifacts",
-  description: "A source file in the repository that participates in the build or runtime of the kura-site surface.",
+  description: "A source file in the repository tracked as an ontology-governed artifact, such as blueprint.edn or wrangler.jsonc.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     filePath: str(),
-    artifactRole: str(),
-    languageTag: str(),
-    isGenerated: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    artifactType: str(),
+    lastModified: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkClaimBelongsToSection = defineLink({
-  apiName: "claimBelongsToSection",
+export const objDeploymentSurface = defineObject({
+  apiName: "DeploymentSurface",
+  displayName: "Deployment Surface",
+  pluralDisplayName: "Deployment Surfaces",
+  description: "A deployment target surface, such as a workers.dev URL or custom domain, with contention cost tracking.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    surfaceUrl: str(),
+    isCustomDomain: bool(),
+    compatibilityDate: str(),
+    deployedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const linkBlueprintContainsClaim = defineLink({
+  apiName: "blueprintContainsClaim",
   one: {
-    object: objClaimRecord,
+    object: objBlueprintRecord,
     metadata: {
       apiName: "claims",
       displayName: "claims",
@@ -233,21 +291,21 @@ export const linkClaimBelongsToSection = defineLink({
     },
   },
   toMany: {
-    object: objPageSection,
+    object: objClaimRecord,
     metadata: {
-      apiName: "section",
-      displayName: "section",
-      pluralDisplayName: "section",
+      apiName: "blueprint",
+      displayName: "blueprint",
+      pluralDisplayName: "blueprint",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkSectionAuditedBy = defineLink({
-  apiName: "sectionAuditedBy",
+export const linkClaimValidatedByAudit = defineLink({
+  apiName: "claimValidatedByAudit",
   one: {
-    object: objPageSection,
+    object: objClaimRecord,
     metadata: {
       apiName: "auditResults",
       displayName: "auditResults",
@@ -258,95 +316,141 @@ export const linkSectionAuditedBy = defineLink({
   toMany: {
     object: objDesignAuditResult,
     metadata: {
-      apiName: "audit",
-      displayName: "audit",
-      pluralDisplayName: "audit",
+      apiName: "claim",
+      displayName: "claim",
+      pluralDisplayName: "claim",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkSectionRenderedBy = defineLink({
-  apiName: "sectionRenderedBy",
+export const linkPageSectionSourcesFrom = defineLink({
+  apiName: "pageSectionSourcesFrom",
   one: {
     object: objPageSection,
     metadata: {
-      apiName: "sourceFiles",
-      displayName: "sourceFiles",
-      pluralDisplayName: "sourceFiles",
+      apiName: "sourceArtifacts",
+      displayName: "sourceArtifacts",
+      pluralDisplayName: "sourceArtifacts",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objSourceArtifact,
     metadata: {
-      apiName: "sourceFile",
-      displayName: "sourceFile",
-      pluralDisplayName: "sourceFile",
+      apiName: "pageSection",
+      displayName: "pageSection",
+      pluralDisplayName: "pageSection",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkBlueprintClassifiesSurface = defineLink({
-  apiName: "blueprintClassifiesSurface",
+export const linkDeploymentSurfaceHostsSection = defineLink({
+  apiName: "deploymentSurfaceHostsSection",
   one: {
+    object: objDeploymentSurface,
+    metadata: {
+      apiName: "renderedSections",
+      displayName: "renderedSections",
+      pluralDisplayName: "renderedSections",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objPageSection,
+    metadata: {
+      apiName: "deploymentSurface",
+      displayName: "deploymentSurface",
+      pluralDisplayName: "deploymentSurface",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkSourceArtifactFeedsBlueprint = defineLink({
+  apiName: "sourceArtifactFeedsBlueprint",
+  one: {
+    object: objSourceArtifact,
+    metadata: {
+      apiName: "blueprints",
+      displayName: "blueprints",
+      pluralDisplayName: "blueprints",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
     object: objBlueprintRecord,
     metadata: {
-      apiName: "deployments",
-      displayName: "deployments",
-      pluralDisplayName: "deployments",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objDeploymentSurface,
-    metadata: {
-      apiName: "deployment",
-      displayName: "deployment",
-      pluralDisplayName: "deployment",
+      apiName: "sourceArtifact",
+      displayName: "sourceArtifact",
+      pluralDisplayName: "sourceArtifact",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkSourceArtifactDeployedTo = defineLink({
-  apiName: "sourceArtifactDeployedTo",
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "kuraSiteOntologyToRepositoryAnchor",
   one: {
-    object: objSourceArtifact,
+    object: extRepositoryAnchor as unknown as ObjectType,
     metadata: {
-      apiName: "deployments",
-      displayName: "deployments",
-      pluralDisplayName: "deployments",
+      apiName: "kuraSiteOntologyGovernedRecords",
+      displayName: "kuraSiteOntologyGovernedRecords",
+      pluralDisplayName: "kuraSiteOntologyGovernedRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objDeploymentSurface,
+    object: objBlueprintRecord,
     metadata: {
-      apiName: "deploymentRef5",
-      displayName: "deploymentRef5",
-      pluralDisplayName: "deploymentRef5",
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "kuraSiteOntologyToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "kuraSiteOntologyDomainItems",
+      displayName: "kuraSiteOntologyDomainItems",
+      pluralDisplayName: "kuraSiteOntologyDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objBlueprintRecord,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionClassifyClaimEpistemicStatus = defineCreateObjectAction({
   objectType: objClaimRecord,
   apiName: "classify-claim-epistemic-status",
   displayName: "Classify Claim Epistemic Status",
-  description: "Sets the classification of a claim to 'measured' or 'modelled' and records the source method, enforcing the page's core thesis that every number is either measured or labelled as m",
+  description: "Classifies a claim as measured or modelled, enforcing the thesis that every number is either measured or labelled as modelled.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     claimText: reqStr(),
-    classification: reqStr(),
-    sourceMethod: reqStr(),
+    epistemicStatus: reqStr(),
+    contentionRiskSurface: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -355,36 +459,17 @@ export const actionClassifyClaimEpistemicStatus = defineCreateObjectAction({
   },
 });
 
-export const actionRunDesignQualityAudit = defineCreateObjectAction({
-  objectType: objDesignAuditResult,
-  apiName: "run-design-quality-audit",
-  displayName: "Run Design Quality Audit",
-  description: "Executes the deterministic HIG/WCAG audit against a page artifact and records the aggregate score, findings, and gate status.",
+export const actionFlagContentionRiskSurface = defineCreateObjectAction({
+  objectType: objClaimRecord,
+  apiName: "flag-contention-risk-surface",
+  displayName: "Flag Contention Risk Surface",
+  description: "Marks a claim as touching a resource with contention cost, such as hostname claiming under ADR-2607177500.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    aggregateScore: reqDbl(),
-    gateStatus: reqStr(),
-    findingsCount: reqInt(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionRegisterBlueprintClassification = defineCreateObjectAction({
-  objectType: objBlueprintRecord,
-  apiName: "register-blueprint-classification",
-  displayName: "Register Blueprint Classification",
-  description: "Assigns or updates the ISIC Rev.5 classification and domain tag for a blueprint record, validated against the cloud-itonami registry catalog.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    blueprintId: reqStr(),
-    isicRev5Code: reqStr(),
-    domainTag: reqStr(),
+    claimText: reqStr(),
+    epistemicStatus: reqStr(),
+    contentionRiskSurface: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -397,13 +482,13 @@ export const actionPromoteSectionToRenderedPage = defineCreateObjectAction({
   objectType: objPageSection,
   apiName: "promote-section-to-rendered-page",
   displayName: "Promote Section to Rendered Page",
-  description: "Marks a page section as approved for inclusion in the rendered public HTML output, requiring a passing design audit.",
+  description: "Promotes a page section from draft to rendered, requiring a passing design quality audit gate.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    sectionId: reqStr(),
-    heading: reqStr(),
-    thesisAlignment: reqStr(),
+    sectionTitle: reqStr(),
+    rendered: reqBool(),
+    sourcePath: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -412,17 +497,36 @@ export const actionPromoteSectionToRenderedPage = defineCreateObjectAction({
   },
 });
 
-export const actionFlagContentionRiskSurface = defineCreateObjectAction({
-  objectType: objDeploymentSurface,
-  apiName: "flag-contention-risk-surface",
-  displayName: "Flag Contention Risk Surface",
-  description: "Records whether a deployment surface carries hostname contention risk based on ADR-2607177500 and the current hostname strategy.",
+export const actionRegisterBlueprintClassification = defineCreateObjectAction({
+  objectType: objBlueprintRecord,
+  apiName: "register-blueprint-classification",
+  displayName: "Register Blueprint Classification",
+  description: "Registers a new blueprint entry in the itonami-lib registry catalog with ISIC Rev.5 classification.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    workerName: reqStr(),
-    hostnameStrategy: reqStr(),
-    compatibilityDate: reqStr(),
+    blueprintId: reqStr(),
+    blueprintName: reqStr(),
+    isicRev5Code: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionRunDesignQualityAudit = defineCreateObjectAction({
+  objectType: objDesignAuditResult,
+  apiName: "run-design-quality-audit",
+  displayName: "Run Design Quality Audit",
+  description: "Executes the deterministic HIG/WCAG audit gate, producing a scored result that gates page promotion.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    auditScore: reqDbl(),
+    pageCount: reqInt(),
+    passGate: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

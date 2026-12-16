@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace promoteSectionToRenderedPage {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -41,26 +47,38 @@ export namespace promoteSectionToRenderedPage {
       nullable: false;
       type: 'string';
     };
-    heading: {
-      displayName: 'Heading';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    renderOrder: {
-      displayName: 'RenderOrder';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'integer';
+      type: 'string';
     };
-    sectionId: {
-      displayName: 'SectionId';
+    promotedAt: {
+      displayName: 'PromotedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    rendered: {
+      displayName: 'Rendered';
+      multiplicity: false;
+      nullable: false;
+      type: 'boolean';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    sectionTitle: {
+      displayName: 'SectionTitle';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    thesisAlignment: {
-      displayName: 'ThesisAlignment';
+    sourcePath: {
+      displayName: 'SourcePath';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -80,9 +98,11 @@ export namespace promoteSectionToRenderedPage {
   };
 
   /**
-   * Marks a page section as approved for inclusion in the rendered public HTML output, requiring a passing design audit.
+   * Promotes a page section from draft to rendered, requiring a passing design quality audit gate.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -93,13 +113,17 @@ export namespace promoteSectionToRenderedPage {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly heading: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly renderOrder?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly promotedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly sectionId: ActionParam.PrimitiveType<'string'>;
+    readonly rendered: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly thesisAlignment: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly sectionTitle: ActionParam.PrimitiveType<'string'>;
+
+    readonly sourcePath: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +133,7 @@ export namespace promoteSectionToRenderedPage {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Marks a page section as approved for inclusion in the rendered public HTML output, requiring a passing design audit.
+     * Promotes a page section from draft to rendered, requiring a passing design quality audit gate.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: promoteSectionToRenderedPage.Params,
@@ -124,28 +148,31 @@ export namespace promoteSectionToRenderedPage {
 }
 
 /**
- * Marks a page section as approved for inclusion in the rendered public HTML output, requiring a passing design audit.
+ * Promotes a page section from draft to rendered, requiring a passing design quality audit gate.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} heading
- * @param {ActionParam.PrimitiveType<"integer">} [renderOrder]
- * @param {ActionParam.PrimitiveType<"string">} sectionId
- * @param {ActionParam.PrimitiveType<"string">} thesisAlignment
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [promotedAt]
+ * @param {ActionParam.PrimitiveType<"boolean">} rendered
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} sectionTitle
+ * @param {ActionParam.PrimitiveType<"string">} sourcePath
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface promoteSectionToRenderedPage extends ActionDefinition<promoteSectionToRenderedPage.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'promoteSectionToRenderedPage';
-    description: 'Marks a page section as approved for inclusion in the rendered public HTML output, requiring a passing design audit.';
+    description: 'Promotes a page section from draft to rendered, requiring a passing design quality audit gate.';
     displayName: 'Promote Section to Rendered Page';
     modifiedEntities: {
       PageSection: {

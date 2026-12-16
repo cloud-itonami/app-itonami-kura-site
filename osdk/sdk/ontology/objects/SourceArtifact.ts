@@ -2,7 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { PageSection } from './PageSection.js';
-import type { DeploymentSurface } from './DeploymentSurface.js';
+import type { BlueprintRecord } from './BlueprintRecord.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,30 +18,38 @@ import type {
 
 export namespace SourceArtifact {
   export type PropertyKeys =
-    | 'artifactRole'
+    | 'artifactType'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'filePath'
     | 'governanceStatus'
-    | 'isGenerated'
-    | 'languageTag'
+    | 'lastModified'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly deployments: DeploymentSurface.ObjectSet;
-    readonly sourceFile: $SingleLinkAccessor<PageSection>;
+    readonly blueprints: BlueprintRecord.ObjectSet;
+    readonly pageSection: $SingleLinkAccessor<PageSection>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ArtifactRole'
+     *   display name: 'ArtifactType'
      */
-    readonly artifactRole: $PropType['string'] | undefined;
+    readonly artifactType: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -81,15 +89,21 @@ export namespace SourceArtifact {
     /**
      *   property status: active
      *
-     *   display name: 'IsGenerated'
+     *   display name: 'LastModified'
      */
-    readonly isGenerated: $PropType['boolean'] | undefined;
+    readonly lastModified: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LanguageTag'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly languageTag: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -132,7 +146,7 @@ export interface SourceArtifact extends $ObjectTypeDefinition {
     strictProps: SourceArtifact.StrictProps;
     requiredProps: 'entityId';
     apiName: 'SourceArtifact';
-    description: 'A source file in the repository that participates in the build or runtime of the kura-site surface.';
+    description: 'A source file in the repository tracked as an ontology-governed artifact, such as blueprint.edn or wrangler.jsonc.';
     displayName: 'Source Artifact';
     icon: {
       type: 'blueprint';
@@ -141,14 +155,14 @@ export interface SourceArtifact extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      deployments: $ObjectMetadata.Link<DeploymentSurface, true>;
-      sourceFile: $ObjectMetadata.Link<PageSection, false>;
+      blueprints: $ObjectMetadata.Link<BlueprintRecord, true>;
+      pageSection: $ObjectMetadata.Link<PageSection, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -157,9 +171,15 @@ export interface SourceArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ArtifactRole'
+       *   display name: 'ArtifactType'
        */
-      artifactRole: $PropertyDef<'string', 'nullable', 'single'>;
+      artifactType: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -199,15 +219,21 @@ export interface SourceArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsGenerated'
+       *   display name: 'LastModified'
        */
-      isGenerated: $PropertyDef<'boolean', 'nullable', 'single'>;
+      lastModified: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LanguageTag'
+       *   display name: 'OntologyVerificationState'
        */
-      languageTag: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

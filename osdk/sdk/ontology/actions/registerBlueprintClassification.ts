@@ -17,16 +17,28 @@ export namespace registerBlueprintClassification {
       nullable: false;
       type: 'string';
     };
+    blueprintName: {
+      displayName: 'BlueprintName';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
     };
-    domainTag: {
-      displayName: 'DomainTag';
+    domainKey: {
+      displayName: 'DomainKey';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     egressPermitted: {
@@ -59,8 +71,20 @@ export namespace registerBlueprintClassification {
       nullable: false;
       type: 'string';
     };
-    registryCategory: {
-      displayName: 'RegistryCategory';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    registeredAt: {
+      displayName: 'RegisteredAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -80,14 +104,18 @@ export namespace registerBlueprintClassification {
   };
 
   /**
-   * Assigns or updates the ISIC Rev.5 classification and domain tag for a blueprint record, validated against the cloud-itonami registry catalog.
+   * Registers a new blueprint entry in the itonami-lib registry catalog with ISIC Rev.5 classification.
    */
   export interface Params {
     readonly blueprintId: ActionParam.PrimitiveType<'string'>;
 
+    readonly blueprintName: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly domainTag: ActionParam.PrimitiveType<'string'>;
+    readonly domainKey?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -99,7 +127,11 @@ export namespace registerBlueprintClassification {
 
     readonly isicRev5Code: ActionParam.PrimitiveType<'string'>;
 
-    readonly registryCategory?: ActionParam.PrimitiveType<'string'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly registeredAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +141,7 @@ export namespace registerBlueprintClassification {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Assigns or updates the ISIC Rev.5 classification and domain tag for a blueprint record, validated against the cloud-itonami registry catalog.
+     * Registers a new blueprint entry in the itonami-lib registry catalog with ISIC Rev.5 classification.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: registerBlueprintClassification.Params,
@@ -124,28 +156,32 @@ export namespace registerBlueprintClassification {
 }
 
 /**
- * Assigns or updates the ISIC Rev.5 classification and domain tag for a blueprint record, validated against the cloud-itonami registry catalog.
+ * Registers a new blueprint entry in the itonami-lib registry catalog with ISIC Rev.5 classification.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
  * @param {ActionParam.PrimitiveType<"string">} blueprintId
+ * @param {ActionParam.PrimitiveType<"string">} blueprintName
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} domainTag
+ * @param {ActionParam.PrimitiveType<"string">} [domainKey]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"string">} isicRev5Code
- * @param {ActionParam.PrimitiveType<"string">} [registryCategory]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [registeredAt]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface registerBlueprintClassification extends ActionDefinition<registerBlueprintClassification.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'registerBlueprintClassification';
-    description: 'Assigns or updates the ISIC Rev.5 classification and domain tag for a blueprint record, validated against the cloud-itonami registry catalog.';
+    description: 'Registers a new blueprint entry in the itonami-lib registry catalog with ISIC Rev.5 classification.';
     displayName: 'Register Blueprint Classification';
     modifiedEntities: {
       BlueprintRecord: {

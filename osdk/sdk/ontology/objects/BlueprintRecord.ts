@@ -1,7 +1,10 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { DeploymentSurface } from './DeploymentSurface.js';
+import type { ClaimRecord } from './ClaimRecord.js';
+import type { SourceArtifact } from './SourceArtifact.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,19 +21,26 @@ import type {
 export namespace BlueprintRecord {
   export type PropertyKeys =
     | 'blueprintId'
+    | 'blueprintName'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'domainTag'
+    | 'domainKey'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isicRev5Code'
-    | 'registryCategory'
+    | 'ontologyVerificationState'
+    | 'registeredAt'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly deployments: DeploymentSurface.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly claims: ClaimRecord.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
+    readonly sourceArtifact: $SingleLinkAccessor<SourceArtifact>;
   }
 
   export interface Props {
@@ -43,15 +53,27 @@ export namespace BlueprintRecord {
     /**
      *   property status: active
      *
+     *   display name: 'BlueprintName'
+     */
+    readonly blueprintName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'DomainTag'
+     *   display name: 'DomainKey'
      */
-    readonly domainTag: $PropType['string'] | undefined;
+    readonly domainKey: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -85,9 +107,21 @@ export namespace BlueprintRecord {
     /**
      *   property status: active
      *
-     *   display name: 'RegistryCategory'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly registryCategory: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RegisteredAt'
+     */
+    readonly registeredAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +164,7 @@ export interface BlueprintRecord extends $ObjectTypeDefinition {
     strictProps: BlueprintRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'BlueprintRecord';
-    description: 'The itonami blueprint metadata that classifies and registers this artifact in the cloud-itonami registry.';
+    description: 'A registered blueprint classification entry in the itonami-lib registry, binding ISIC Rev.5 codes to domain artifacts.';
     displayName: 'Blueprint Record';
     icon: {
       type: 'blueprint';
@@ -139,13 +173,16 @@ export interface BlueprintRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      deployments: $ObjectMetadata.Link<DeploymentSurface, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      claims: $ObjectMetadata.Link<ClaimRecord, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
+      sourceArtifact: $ObjectMetadata.Link<SourceArtifact, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -160,15 +197,27 @@ export interface BlueprintRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'BlueprintName'
+       */
+      blueprintName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'DomainTag'
+       *   display name: 'DomainKey'
        */
-      domainTag: $PropertyDef<'string', 'nullable', 'single'>;
+      domainKey: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -202,9 +251,21 @@ export interface BlueprintRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'RegistryCategory'
+       *   display name: 'OntologyVerificationState'
        */
-      registryCategory: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RegisteredAt'
+       */
+      registeredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

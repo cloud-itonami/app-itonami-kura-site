@@ -1,7 +1,8 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { PageSection } from './PageSection.js';
+import type { BlueprintRecord } from './BlueprintRecord.js';
+import type { DesignAuditResult } from './DesignAuditResult.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,24 +18,32 @@ import type {
 
 export namespace ClaimRecord {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'claimText'
-    | 'classification'
+    | 'contentionRiskSurface'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
+    | 'epistemicStatus'
     | 'executionMode'
-    | 'falsifiabilityNote'
     | 'governanceStatus'
-    | 'publishedAt'
-    | 'sourceMethod'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly claims: PageSection.ObjectSet;
+    readonly auditResults: DesignAuditResult.ObjectSet;
+    readonly blueprint: $SingleLinkAccessor<BlueprintRecord>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -44,9 +53,9 @@ export namespace ClaimRecord {
     /**
      *   property status: active
      *
-     *   display name: 'Classification'
+     *   display name: 'ContentionRiskSurface'
      */
-    readonly classification: $PropType['string'] | undefined;
+    readonly contentionRiskSurface: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -68,15 +77,15 @@ export namespace ClaimRecord {
     /**
      *   property status: active
      *
-     *   display name: 'ExecutionMode'
+     *   display name: 'EpistemicStatus'
      */
-    readonly executionMode: $PropType['string'] | undefined;
+    readonly epistemicStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'FalsifiabilityNote'
+     *   display name: 'ExecutionMode'
      */
-    readonly falsifiabilityNote: $PropType['string'] | undefined;
+    readonly executionMode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -86,15 +95,15 @@ export namespace ClaimRecord {
     /**
      *   property status: active
      *
-     *   display name: 'PublishedAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly publishedAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SourceMethod'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly sourceMethod: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +146,7 @@ export interface ClaimRecord extends $ObjectTypeDefinition {
     strictProps: ClaimRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ClaimRecord';
-    description: 'A single claim published on the kura site, classified as either measured or modelled, with provenance and falsifiability metadata.';
+    description: 'An epistemic claim about the storage network, classified as measured or modelled, with contention risk tracking.';
     displayName: 'Claim Record';
     icon: {
       type: 'blueprint';
@@ -146,18 +155,25 @@ export interface ClaimRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      claims: $ObjectMetadata.Link<PageSection, true>;
+      auditResults: $ObjectMetadata.Link<DesignAuditResult, true>;
+      blueprint: $ObjectMetadata.Link<BlueprintRecord, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -167,9 +183,9 @@ export interface ClaimRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Classification'
+       *   display name: 'ContentionRiskSurface'
        */
-      classification: $PropertyDef<'string', 'nullable', 'single'>;
+      contentionRiskSurface: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -191,15 +207,15 @@ export interface ClaimRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ExecutionMode'
+       *   display name: 'EpistemicStatus'
        */
-      executionMode: $PropertyDef<'string', 'nullable', 'single'>;
+      epistemicStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'FalsifiabilityNote'
+       *   display name: 'ExecutionMode'
        */
-      falsifiabilityNote: $PropertyDef<'string', 'nullable', 'single'>;
+      executionMode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -209,15 +225,15 @@ export interface ClaimRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'PublishedAt'
+       *   display name: 'OntologyVerificationState'
        */
-      publishedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SourceMethod'
+       *   display name: 'RepositoryAnchorId'
        */
-      sourceMethod: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

@@ -1,8 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { BlueprintRecord } from './BlueprintRecord.js';
-import type { SourceArtifact } from './SourceArtifact.js';
+import type { PageSection } from './PageSection.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,25 +17,32 @@ import type {
 
 export namespace DeploymentSurface {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'compatibilityDate'
-    | 'contentionRisk'
     | 'createdAt'
+    | 'deployedAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'hostnameStrategy'
-    | 'isStaticOnly'
+    | 'isCustomDomain'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'surfaceUrl'
     | 'updatedAt'
-    | 'validationDigest'
-    | 'workerName';
+    | 'validationDigest';
 
   export interface Links {
-    readonly deployment: $SingleLinkAccessor<BlueprintRecord>;
-    readonly deploymentRef5: $SingleLinkAccessor<SourceArtifact>;
+    readonly renderedSections: PageSection.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -46,15 +52,15 @@ export namespace DeploymentSurface {
     /**
      *   property status: active
      *
-     *   display name: 'ContentionRisk'
-     */
-    readonly contentionRisk: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DeployedAt'
+     */
+    readonly deployedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -82,15 +88,27 @@ export namespace DeploymentSurface {
     /**
      *   property status: active
      *
-     *   display name: 'HostnameStrategy'
+     *   display name: 'IsCustomDomain'
      */
-    readonly hostnameStrategy: $PropType['string'] | undefined;
+    readonly isCustomDomain: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsStaticOnly'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isStaticOnly: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SurfaceUrl'
+     */
+    readonly surfaceUrl: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -103,12 +121,6 @@ export namespace DeploymentSurface {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'WorkerName'
-     */
-    readonly workerName: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -139,7 +151,7 @@ export interface DeploymentSurface extends $ObjectTypeDefinition {
     strictProps: DeploymentSurface.StrictProps;
     requiredProps: 'entityId';
     apiName: 'DeploymentSurface';
-    description: 'The Cloudflare Workers deployment target for the kura-site public surface, including hostname strategy rationale.';
+    description: 'A deployment target surface, such as a workers.dev URL or custom domain, with contention cost tracking.';
     displayName: 'Deployment Surface';
     icon: {
       type: 'blueprint';
@@ -148,19 +160,24 @@ export interface DeploymentSurface extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      deployment: $ObjectMetadata.Link<BlueprintRecord, false>;
-      deploymentRef5: $ObjectMetadata.Link<SourceArtifact, false>;
+      renderedSections: $ObjectMetadata.Link<PageSection, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -170,15 +187,15 @@ export interface DeploymentSurface extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ContentionRisk'
-       */
-      contentionRisk: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DeployedAt'
+       */
+      deployedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -206,15 +223,27 @@ export interface DeploymentSurface extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'HostnameStrategy'
+       *   display name: 'IsCustomDomain'
        */
-      hostnameStrategy: $PropertyDef<'string', 'nullable', 'single'>;
+      isCustomDomain: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsStaticOnly'
+       *   display name: 'OntologyVerificationState'
        */
-      isStaticOnly: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SurfaceUrl'
+       */
+      surfaceUrl: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -227,12 +256,6 @@ export interface DeploymentSurface extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'WorkerName'
-       */
-      workerName: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.DeploymentSurface';
     status: 'ACTIVE';
